@@ -20,52 +20,58 @@ class RoleCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(28),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 300),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: Colors.black12),
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             CircleAvatar(
               radius: 52,
               backgroundColor: Colors.black,
-              child: Icon(
-                icon,
-                color: Colors.white,
-                size: 46,
-              ),
+              child: Icon(icon, color: Colors.white, size: 46),
             ),
             const SizedBox(height: 24),
+
+            // 🔴 TITRE ROUGE
             Text(
               title,
-              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: Colors.red,
               ),
             ),
-            const SizedBox(height: 18),
+
+            const SizedBox(height: 16),
+
             Text(
               subtitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 15,
                 color: Colors.black54,
-                height: 1.5,
               ),
             ),
-            const SizedBox(height: 22),
-            const Text(
-              'Entrer',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
+
+            const SizedBox(height: 20),
+
+            Container(
+              padding: const EdgeInsets.symmetric(
+                vertical: 10,
+                horizontal: 20,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.grey,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'Entrer',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],

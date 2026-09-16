@@ -30,11 +30,7 @@ class EmployeeCard extends StatelessWidget {
             const CircleAvatar(
               radius: 38,
               backgroundColor: Colors.black,
-              child: Icon(
-                Icons.badge,
-                color: Colors.white,
-                size: 34,
-              ),
+              child: Icon(Icons.badge, color: Colors.white, size: 34),
             ),
             const SizedBox(height: 18),
             Text(
@@ -55,11 +51,24 @@ class EmployeeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Entrer',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+
+            // 🔴 BOUTON EN GRIS
+            Container(
+              padding: const EdgeInsets.symmetric(
+                vertical: 10,
+                horizontal: 20,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.grey, // ✅ gris
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'Entrer',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
