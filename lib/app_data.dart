@@ -41,131 +41,132 @@ class AppData {
   static const String statutArchivee = 'Archivée';
 
   // =========================
-  // GESTION DES DÉFAUTS
-  // =========================
+// GESTION DES DÉFAUTS
+// =========================
 
-  static int compteurDefaut = 0;
+static int compteurDefaut = 0;
 
-  static final List<Map<String, dynamic>> defauts = [];
+static final List<Map<String, dynamic>> defauts = [];
+// =========================
+// EVOLUTION DES PROFILS EMPLOYES
+// =========================
 
-  // =========================
-  // EVOLUTION DES PROFILS EMPLOYES
-  // =========================
+static final Map<String, List<String>> evolutionProfils = {
 
-  static final Map<String, List<String>> evolutionProfils = {
-
-    // Un opérateur peut évoluer
-    'Opérateur': [
-      'Polyvalent',
-      'Leader',
-    ],
-
-    // Un polyvalent peut revenir opérateur
-    // ou évoluer vers leader
-    'Polyvalent': [
-      'Opérateur',
-      'Leader',
-    ],
-
-    // Un technicien peut évoluer vers leader
-    'Technicien': [
-      'Leader',
-    ],
-
-    // Un leader peut évoluer vers agent de maîtrise
-    'Leader': [
-      'Agent de maîtrise',
-    ],
-
-    // Agent de maîtrise vers manager
-    'Agent de maîtrise': [
-      'Manager',
-    ],
-
-    // Le manager est le niveau final
-    'Manager': [],
-  };
-
-  // Valeurs possibles pour le statut d’un défaut
-  static final List<String> statutsDefaut = [
-    'Ouvert',
-    'Pris en charge',
-    'En cours de correction',
-    'Corrigé',
-    'Clôturé',
-  ];
-
-  // Valeurs possibles pour la priorité
-  static final List<String> prioritesDefaut = [
-    'Faible',
-    'Moyenne',
-    'Urgente',
-  ];
-
-  // Services ou profils auxquels un défaut peut être affecté
-  static final List<String> responsablesDefaut = [
+  // Un opérateur peut évoluer
+  'Opérateur': [
+    'Polyvalent',
     'Leader',
-    'Agent de maîtrise',
-    'Maintenance',
-    'Technicien',
-    'Qualité',
-  ];
+  ],
 
+
+  // Un polyvalent peut revenir opérateur
+  // ou évoluer vers leader
+  'Polyvalent': [
+    'Opérateur',
+    'Leader',
+  ],
+
+
+  // Un technicien peut évoluer vers leader
+  'Technicien': [
+    'Leader',
+  ],
+
+
+  // Un leader peut évoluer vers agent de maîtrise
+  'Leader': [
+    'Agent de maîtrise',
+  ],
+
+
+  // Agent de maîtrise vers manager
+  'Agent de maîtrise': [
+    'Manager',
+  ],
+
+
+  // Le manager est le niveau final
+  'Manager': [],
+
+};
+
+// Valeurs possibles pour le statut d’un défaut
+static final List<String> statutsDefaut = [
+  'Ouvert',
+  'Pris en charge',
+  'En cours de correction',
+  'Corrigé',
+  'Clôturé',
+];
+
+// Valeurs possibles pour la priorité
+static final List<String> prioritesDefaut = [
+  'Faible',
+  'Moyenne',
+  'Urgente',
+];
+
+// Services ou profils auxquels un défaut peut être affecté
+static final List<String> responsablesDefaut = [
+  'Leader',
+  'Agent de maîtrise',
+  'Maintenance',
+  'Technicien',
+  'Qualité',
+];
   static final List<Map<String, dynamic>> historiqueChecklists = [];
 
   static int compteurChecklist = 0;
-
   // =========================
-  // ADMINISTRATEURS
-  // =========================
+// ADMINISTRATEURS
+// =========================
 
-  static final List<Map<String, dynamic>> administrateurs = [
-    {
-      'identifiant': 'ADMIN001',
-      'motDePasse': 'admin123',
-      'nom': 'Cherfi',
-      'prenom': 'Yamina',
-      'statut': 'Actif',
-    },
-  ];
-
+static final List<Map<String, dynamic>> administrateurs = [
+  {
+    'identifiant': 'ADMIN001',
+    'motDePasse': 'admin123',
+    'nom': 'Cherfi',
+    'prenom': 'Yamina',
+    'statut': 'Actif',
+  },
+];
   static List<Map<String, dynamic>> machines = [
-    {
-      'nom': 'Machine Soudure 1',
-      'zone': 'Zone A',
-      'ligne': 'Ligne 1',
-      'poste': 'Poste 1',
-      'photo': '',
-      'conditions': [
-        {
-          'numero': '1',
-          'point': 'Vérifier la pression',
-          'methode': 'Contrôle visuel',
-          'reference': 'Pression correcte',
-          'photo': '',
-          'commentaire': '',
-        },
-      ],
-    },
-    {
-      'nom': 'Machine Peinture 1',
-      'zone': 'Zone B',
-      'ligne': 'Ligne 2',
-      'poste': 'Poste 2',
-      'photo': '',
-      'conditions': [
-        {
-          'numero': '1',
-          'point': 'Vérifier la propreté',
-          'methode': 'Contrôle visuel',
-          'reference': 'Aucune saleté visible',
-          'photo': '',
-          'commentaire': '',
-        },
-      ],
-    },
-  ];
-
+  {
+    'nom': 'Machine Soudure 1',
+    'zone': 'Zone A',
+    'ligne': 'Ligne 1',
+    'poste': 'Poste 1',
+    'photo': '',
+    'conditions': [
+      {
+        'numero': '1',
+        'point': 'Vérifier la pression',
+        'methode': 'Contrôle visuel',
+        'reference': 'Pression correcte',
+        'photo': '',
+        'commentaire': '',
+      },
+    ],
+  },
+  {
+    'nom': 'Machine Peinture 1',
+    'zone': 'Zone B',
+    'ligne': 'Ligne 2',
+    'poste': 'Poste 2',
+    'photo': '',
+    'conditions': [
+      {
+        'numero': '1',
+        'point': 'Vérifier la propreté',
+        'methode': 'Contrôle visuel',
+        'reference': 'Aucune saleté visible',
+        'photo': '',
+        'commentaire': '',
+      },
+    ],
+  },
+];
   static final List<Map<String, dynamic>> profilsPersonnalises = [];
   static final List<Map<String, dynamic>> anomalies = [];
   static final List<String> profilsDynamiques = [];
@@ -185,6 +186,7 @@ class AppData {
       'statut': 'Ouvert',
       'declarePar': 'Opérateur',
       'service': 'Maintenance',
+      
     },
     {
       'date': '07/08/2025',
@@ -290,7 +292,9 @@ class AppData {
       'poste': 'Presse 1000T',
       'statut': 'Actif',
     },
+
   ];
+  
 
   static final List<Map<String, dynamic>> leaders = [
     {
@@ -313,6 +317,8 @@ class AppData {
       'telephone': '',
       'statut': 'Actif',
     },
+    
+  
   ];
 
   static final List<Map<String, dynamic>> polyvalents = [
@@ -343,25 +349,24 @@ class AppData {
   // =========================
   // CONFIGURATION
   // =========================
-
   static final List<Map<String, dynamic>> organisationSoudure = [
-    {
-      'ligne': 'Ligne E CDC 316',
-      'poste': 'Leader',
-      'operateur': 'ALLART Damien',
-      'organisation': 'Mission équipe',
-      'epi': 'OK',
-      'horaire': 'OK',
-    },
-    {
-      'ligne': 'Ligne E CDC 316',
-      'poste': 'Poste 1',
-      'operateur': 'MONDOT Quentin',
-      'organisation': '-',
-      'epi': 'OK',
-      'horaire': 'OK',
-    },
-  ];
+  {
+    'ligne': 'Ligne E CDC 316',
+    'poste': 'Leader',
+    'operateur': 'ALLART Damien',
+    'organisation': 'Mission équipe',
+    'epi': 'OK',
+    'horaire': 'OK',
+  },
+  {
+    'ligne': 'Ligne E CDC 316',
+    'poste': 'Poste 1',
+    'operateur': 'MONDOT Quentin',
+    'organisation': '-',
+    'epi': 'OK',
+    'horaire': 'OK',
+  },
+];
 
   static final List<Map<String, dynamic>> zones = [
     {
@@ -491,14 +496,12 @@ class AppData {
   // CHECKLISTS LIÉES AUTOMATIQUEMENT À CHAQUE POSTE
   // Clé : atelier|ligne|poste
   // ==========================================================
-
   static final Map<String, List<Map<String, dynamic>>> checklistsParPoste = {
     'Production|Soudure|Robot 1': [
       {
         'id': 'CHK-SOU-R1-DEM',
         'titre': 'Démarrage robotisé',
-        'description':
-            'Contrôles à effectuer avant le démarrage du robot.',
+        'description': 'Contrôles à effectuer avant le démarrage du robot.',
         'points': [
           'Allumer l’éclairage de la ligne',
           'Ouvrir la vanne d’air',
@@ -510,8 +513,7 @@ class AppData {
       {
         'id': 'CHK-SOU-R1-MOY',
         'titre': 'Moyen de soudage',
-        'description':
-            'Vérification du moyen et des sécurités de soudage.',
+        'description': 'Vérification du moyen et des sécurités de soudage.',
         'points': [
           'Contrôler le moyen de soudage',
           'Vérifier le gabarit',
@@ -525,8 +527,7 @@ class AppData {
       {
         'id': 'CHK-PEI-P1000-SEC',
         'titre': 'Sécurité',
-        'description':
-            'Contrôles de sécurité et des EPI.',
+        'description': 'Contrôles de sécurité et des EPI.',
         'points': [
           'Vérifier le port des EPI',
           'Vérifier les lunettes',
@@ -536,8 +537,7 @@ class AppData {
       {
         'id': 'CHK-PEI-P1000-MAC',
         'titre': 'Machine',
-        'description':
-            'Contrôles avant démarrage de la presse.',
+        'description': 'Contrôles avant démarrage de la presse.',
         'points': [
           'Vérifier le démarrage machine',
           'Vérifier la pression d’air',
@@ -547,8 +547,7 @@ class AppData {
       {
         'id': 'CHK-PEI-P1000-MAT',
         'titre': 'Matière',
-        'description':
-            'Contrôles de la matière nécessaire à la production.',
+        'description': 'Contrôles de la matière nécessaire à la production.',
         'points': [
           'Vérifier la disponibilité peinture',
           'Vérifier la référence matière',
@@ -570,23 +569,16 @@ class AppData {
         .toList();
   }
 
-  static void ouvrirSessionOperateur(
-      Map<String, dynamic> operateur) {
+  static void ouvrirSessionOperateur(Map<String, dynamic> operateur) {
     matriculeOperateurConnecte =
         (operateur['matricule'] ?? '').toString();
-
-    nomOperateurConnecte =
-        (operateur['nom'] ?? '').toString();
-
+    nomOperateurConnecte = (operateur['nom'] ?? '').toString();
     prenomOperateurConnecte =
         (operateur['prenom'] ?? '').toString();
-
     atelierOperateurConnecte =
         (operateur['atelier'] ?? '').toString();
-
     ligneOperateurConnecte =
         (operateur['ligne'] ?? '').toString();
-
     posteOperateurConnecte =
         (operateur['poste'] ?? '').toString();
 
@@ -622,6 +614,7 @@ class AppData {
   ];
 
   static final List<Map<String, dynamic>> postesZones = [];
+  
 
   // ==========================================================
   // GESTION DES FEUILLES DE RÉUNION MATINALE
@@ -794,9 +787,7 @@ class AppData {
   ) {
     feuille['statutAvantArchivage'] =
         feuille['statut'];
-
     feuille['statut'] = statutArchivee;
-
     feuille['dateArchivage'] =
         DateTime.now().toIso8601String();
   }
@@ -828,4 +819,5 @@ class AppData {
 
     return supprimee;
   }
+
 }

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-
 import '../app_data.dart';
 import 'login_page.dart';
 import 'operateur_checklists_page.dart';
+import 'operateur_verification_machines_page.dart';
+import 'package:flutter/material.dart';
+
 
 class OperateurAccueilPage extends StatelessWidget {
   const OperateurAccueilPage({super.key});
@@ -17,7 +18,7 @@ class OperateurAccueilPage extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => const OperateurChecklistsPage(),
+        builder: (context) => const OperateurVerificationMachinesPage(),
       ),
     );
   }

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Usine - Ateliers & Postes</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 { color: #1e293b; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .card h3 { margin-top: 0; color: #2563eb; }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #2563eb;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #1d4ed8; }
+        .btn-secondary { background-color: #0f172a; }
+        .btn-secondary:hover { background-color: #334155; }
+        .result-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            min-height: 60px;
+        }
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏭 Supervision & Gestion d'Usine</h1>
+
+    <!-- SECTION 1 : CRÉATION DE LA HIÉRARCHIE -->
+    <h2>1. Création de la structure</h2>
+    <div class="grid">
+        <!-- Atelier -->
+        <div class="card">
+            <h3>Nouvel Atelier</h3>
+            <input type="text" id="atelierNom" placeholder="Nom (ex: Atelier Peinture)">
+            <input type="text" id="atelierDesc" placeholder="Description (optionnel)">
+            <button onclick="creerAtelier()">Créer l'Atelier</button>
+        </div>
+
+        <!-- Ligne -->
+        <div class="card">
+            <h3>Nouvelle Ligne</h3>
+            <input type="text" id="ligneNom" placeholder="Nom (ex: Ligne A)">
+            <input type="number" id="ligneAtelierId" placeholder="ID de l'Atelier parent">
+            <button onclick="creerLigne()">Créer la Ligne</button>
+        </div>
+
+        <!-- Poste -->
+        <div class="card">
+            <h3>Nouveau Poste</h3>
+            <input type="text" id="posteNom" placeholder="Nom (ex: Presse 100T)">
+            <input type="number" id="posteLigneId" placeholder="ID de la Ligne parente">
+            <button onclick="creerPoste()">Créer le Poste</button>
+        </div>
+    </div>
+
+    <!-- SECTION 2 : CHECKLISTS & OPÉRATEURS -->
+    <h2>2. Affectation Checklists & Opérateurs</h2>
+    <div class="grid">
+        <!-- Checklist -->
+        <div class="card">
+            <h3>Ajouter une Checklist</h3>
+            <input type="text" id="checkTitre" placeholder="Titre (ex: Contrôle Sécurité Matin)">
+            <input type="text" id="checkDesc" placeholder="Consignes de vérification">
+            <input type="number" id="checkPosteId" placeholder="ID du Poste concerné">
+            <button onclick="creerChecklist()">Associer la Checklist</button>
+        </div>
+
+        <!-- Opérateur -->
+        <div class="card">
+            <h3>Créer un Opérateur</h3>
+            <input type="text" id="opIdentifiant" placeholder="Identifiant (ex: op_presse_01)">
+            <input type="password" id="opMdp" placeholder="Mot de passe">
+            <input type="number" id="opPosteId" placeholder="ID du Poste d'affectation">
+            <button onclick="creerOperateur()">Créer & Affecter l'Opérateur</button>
+        </div>
+    </div>
+
+    <!-- SECTION 3 : CONSULTATION D'UN POSTE -->
+    <h2>3. Consultation détaillée d'un Poste</h2>
+    <div class="card">
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="number" id="searchPosteId" placeholder="Entrez l'ID du Poste à inspecter (ex: 1)" style="margin: 0;">
+            <button class="btn-secondary" onclick="inspecterPoste()" style="width: 220px; margin: 0;">Charger les données</button>
+        </div>
+
+        <div class="grid" style="margin-top: 20px; margin-bottom: 0;">
+            <div>
+                <h4>📋 Checklists rattachées</h4>
+                <div id="listeChecklists" class="result-box"><em>Aucune donnée chargée.</em></div>
+            </div>
+            <div>
+                <h4>👷 Opérateurs affectés</h4>
+                <div id="listeOperateurs" class="result-box"><em>Aucune donnée chargée.</em></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fonction générique pour envoyer des requêtes POST JSON
+        async function postData(url, payload) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    alert(`✅ Succès (ID: ${data.id}) : ${data.message}`);
+                } else {
+                    alert(`❌ Erreur : ${data.detail || 'Vérifiez les champs saisis'}`);
+                }
+            } catch (error) {
+                console.error("Erreur réseau :", error);
+                alert("❌ Impossible de joindre le serveur FastAPI.");
+            }
+        }
+
+        // 1. Créer un Atelier
+        function creerAtelier() {
+            const nom = document.getElementById('atelierNom').value;
+            const description = document.getElementById('atelierDesc').value || null;
+            if (!nom) return alert("Le nom de l'atelier est obligatoire.");
+            postData('/workshops/', { nom, description });
+        }
+
+        // 2. Créer une Ligne
+        function creerLigne() {
+            const nom = document.getElementById('ligneNom').value;
+            const atelier_id = parseInt(document.getElementById('ligneAtelierId').value);
+            if (!nom || isNaN(atelier_id)) return alert("Remplissez le nom et l'ID de l'atelier.");
+            postData('/workshops/lines', { nom, atelier_id });
+        }
+
+        // 3. Créer un Poste
+        function creerPoste() {
+            const nom = document.getElementById('posteNom').value;
+            const ligne_id = parseInt(document.getElementById('posteLigneId').value);
+            if (!nom || isNaN(ligne_id)) return alert("Remplissez le nom et l'ID de la ligne.");
+            postData('/workshops/posts', { nom, ligne_id });
+        }
+
+        // 4. Créer une Checklist
+        function creerChecklist() {
+            const titre = document.getElementById('checkTitre').value;
+            const description = document.getElementById('checkDesc').value || null;
+            const poste_id = parseInt(document.getElementById('checkPosteId').value);
+            if (!titre || isNaN(poste_id)) return alert("Remplissez le titre et l'ID du poste.");
+            postData('/workshops/checklists', { titre, description, poste_id });
+        }
+
+        // 5. Créer un Opérateur
+        function creerOperateur() {
+            const identifiant = document.getElementById('opIdentifiant').value;
+            const mot_de_passe = document.getElementById('opMdp').value;
+            const poste_id = parseInt(document.getElementById('opPosteId').value);
+            if (!identifiant || !mot_de_passe || isNaN(poste_id)) {
+                return alert("Tous les champs de l'opérateur sont obligatoires.");
+            }
+            postData('/workshops/operators', {
+                identifiant,
+                mot_de_passe,
+                role: "OPERATEUR",
+                poste_id
+            });
+        }
+
+        // 6. Inspecter un Poste (GET Checklists + GET Opérateurs)
+        async function inspecterPoste() {
+            const posteId = document.getElementById('searchPosteId').value;
+            if (!posteId) return alert("Veuillez saisir un ID de poste.");
+
+            const boxChecklists = document.getElementById('listeChecklists');
+            const boxOperateurs = document.getElementById('listeOperateurs');
+
+            try {
+                // Appel parallèle aux deux routes GET de votre fichier ateliers.py
+                const [resCheck, resOp] = await Promise.all([
+                    fetch(`/workshops/posts/${posteId}/checklists`),
+                    fetch(`/workshops/posts/${posteId}/operators`)
+                ]);
+
+                if (!resCheck.ok || !resOp.ok) {
+                    boxChecklists.innerHTML = "<span style='color:red;'>Poste introuvable.</span>";
+                    boxOperateurs.innerHTML = "<span style='color:red;'>Poste introuvable.</span>";
+                    return;
+                }
+
+                const dataCheck = await resCheck.json();
+                const dataOp = await resOp.json();
+
+                // Affichage des checklists
+                if (dataCheck.checklists.length === 0) {
+                    boxChecklists.innerHTML = `<em>Aucune checklist pour <strong>${dataCheck.poste_nom}</strong>.</em>`;
+                } else {
+                    boxChecklists.innerHTML = `<strong>Poste : ${dataCheck.poste_nom}</strong><ul>` +
+                        dataCheck.checklists.map(c => `<li><strong>${c.titre}</strong> : ${c.description || 'Pas de description'}</li>`).join('') +
+                        `</ul>`;
+                }
+
+                // Affichage des opérateurs
+                if (dataOp.operateurs.length === 0) {
+                    boxOperateurs.innerHTML = `<em>Aucun opérateur affecté à <strong>${dataOp.poste_nom}</strong>.</em>`;
+                } else {
+                    boxOperateurs.innerHTML = `<strong>Poste : ${dataOp.poste_nom}</strong><ul>` +
+                        dataOp.operateurs.map(u => `<li>${u.username} <span class="badge">${u.role}</span></li>`).join('') +
+                        `</ul>`;
+                }
+
+            } catch (error) {
+                console.error("Erreur lors de l'inspection :", error);
+                alert("Erreur de communication avec le serveur.");
+            }
+        }
+    </script>
+</body>
+</html>

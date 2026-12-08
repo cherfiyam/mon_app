@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-
+import '../services/api_service.dart';
 import 'administrateur_login_page.dart';
 import 'agent_maitrise_home_page.dart';
 import 'leader_home_page.dart';
 import 'manager_login_page.dart';
 import '../app_data.dart';
 import 'operateur_accueil_page.dart';
+import 'qcm_accueil_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,7 +16,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formKey =
+      GlobalKey<FormState>();
 
   final TextEditingController _identifiantController =
       TextEditingController();
@@ -27,31 +29,50 @@ class _LoginPageState extends State<LoginPage> {
   bool _seSouvenir = false;
   bool _connexionEnCours = false;
 
-  final Map<String, Map<String, String>> _comptesTemporaires = {
+  // ============================================================
+  // COMPTES TEMPORAIRES
+  // ============================================================
+
+  final Map<String, Map<String, String>>
+      _comptesTemporaires = {
     'OP001': {
       'motDePasse': '1234',
       'role': 'Opérateur',
       'nom': 'Jean Dupont',
     },
+
     'LE001': {
       'motDePasse': '1234',
       'role': 'Leader',
       'nom': 'Leader Soudure',
     },
+
     'AG001': {
       'motDePasse': '1234',
       'role': 'Agent de maîtrise',
       'nom': 'Agent de maîtrise',
     },
+
     'MA001': {
       'motDePasse': '1234',
       'role': 'Manager',
       'nom': 'Manager',
     },
+
     'ADMIN001': {
       'motDePasse': 'admin123',
       'role': 'Administrateur',
       'nom': 'Yamina Cherfi',
+    },
+
+    // ==========================================================
+    // NOUVEAU COMPTE QCM
+    // ==========================================================
+
+    'QC001': {
+      'motDePasse': '1234',
+      'role': 'QCM',
+      'nom': 'QCM Contrôle Qualité',
     },
   };
 
@@ -61,6 +82,10 @@ class _LoginPageState extends State<LoginPage> {
     _motDePasseController.dispose();
     super.dispose();
   }
+
+  // ============================================================
+  // CONNEXION
+  // ============================================================
 
   Future<void> _seConnecter() async {
     FocusScope.of(context).unfocus();
@@ -82,20 +107,36 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     final String identifiant =
-        _identifiantController.text.trim().toUpperCase();
+        _identifiantController.text
+            .trim()
+            .toUpperCase();
+
     final String motDePasse =
         _motDePasseController.text.trim();
 
-    // 1. Recherche prioritaire dans la liste réelle des opérateurs.
+    // ==========================================================
+    // 1. RECHERCHE DANS LES VRAIS OPERATEURS
+    // ==========================================================
+
     Map<String, dynamic>? operateur;
 
-    for (final Map<String, dynamic> item in AppData.operateurs) {
+    for (final Map<String, dynamic> item
+        in AppData.operateurs) {
       final String matricule =
-          (item['matricule'] ?? '').toString().trim().toUpperCase();
+          (item['matricule'] ?? '')
+              .toString()
+              .trim()
+              .toUpperCase();
+
       final String motDePasseOperateur =
-          (item['motDePasse'] ?? '1234').toString();
+          (item['motDePasse'] ?? '1234')
+              .toString();
+
       final String statut =
-          (item['statut'] ?? 'Actif').toString().trim().toLowerCase();
+          (item['statut'] ?? 'Actif')
+              .toString()
+              .trim()
+              .toLowerCase();
 
       if (matricule == identifiant &&
           motDePasseOperateur == motDePasse &&
@@ -104,6 +145,10 @@ class _LoginPageState extends State<LoginPage> {
         break;
       }
     }
+
+    // ==========================================================
+    // 2. SI C'EST UN OPERATEUR
+    // ==========================================================
 
     if (operateur != null) {
       AppData.ouvrirSessionOperateur(operateur);
@@ -118,13 +163,18 @@ class _LoginPageState extends State<LoginPage> {
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (context) => const OperateurAccueilPage(),
+          builder: (context) =>
+              const OperateurAccueilPage(),
         ),
       );
+
       return;
     }
 
-    // 2. Les autres rôles restent temporairement gérés comme avant.
+    // ==========================================================
+    // 3. RECHERCHE DANS LES AUTRES COMPTES
+    // ==========================================================
+
     final Map<String, String>? utilisateur =
         _comptesTemporaires[identifiant];
 
@@ -138,21 +188,33 @@ class _LoginPageState extends State<LoginPage> {
       _afficherErreur(
         'Identifiant, mot de passe ou compte inactif.',
       );
+
       return;
     }
 
-    final String role = utilisateur['role'] ?? '';
-    final String nom = utilisateur['nom'] ?? '';
+    final String role =
+        utilisateur['role'] ?? '';
+
+    final String nom =
+        utilisateur['nom'] ?? '';
 
     setState(() {
       _connexionEnCours = false;
     });
+
+    // ==========================================================
+    // 4. OUVERTURE DE L'ESPACE CORRESPONDANT
+    // ==========================================================
 
     await _ouvrirPageBienvenue(
       nom: nom,
       role: role,
     );
   }
+
+  // ============================================================
+  // PAGE DE BIENVENUE
+  // ============================================================
 
   Future<void> _ouvrirPageBienvenue({
     required String nom,
@@ -170,12 +232,17 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // ============================================================
+  // MESSAGE ERREUR
+  // ============================================================
+
   void _afficherErreur(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFFB00020),
+          backgroundColor:
+              const Color(0xFFB00020),
           content: Row(
             children: [
               const Icon(
@@ -191,6 +258,10 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
   }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -216,10 +287,12 @@ class _LoginPageState extends State<LoginPage> {
             ),
             child: SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding:
+                    const EdgeInsets.all(24),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 48,
+                    minHeight:
+                        constraints.maxHeight - 48,
                   ),
                   child: Center(
                     child: grandEcran
@@ -235,6 +308,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // ============================================================
+  // GRAND ECRAN
+  // ============================================================
+
   Widget _buildGrandEcran() {
     return Container(
       constraints: const BoxConstraints(
@@ -242,12 +319,15 @@ class _LoginPageState extends State<LoginPage> {
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(32),
+        borderRadius:
+            BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.10),
+            color:
+                Colors.black.withOpacity(0.10),
             blurRadius: 40,
-            offset: const Offset(0, 16),
+            offset:
+                const Offset(0, 16),
           ),
         ],
       ),
@@ -258,7 +338,8 @@ class _LoginPageState extends State<LoginPage> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(48),
+              padding:
+                  const EdgeInsets.all(48),
               child: _buildFormulaire(),
             ),
           ),
@@ -267,20 +348,28 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // ============================================================
+  // PETIT ECRAN
+  // ============================================================
+
   Widget _buildPetitEcran() {
     return Container(
       constraints: const BoxConstraints(
         maxWidth: 520,
       ),
-      padding: const EdgeInsets.all(28),
+      padding:
+          const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius:
+            BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color:
+                Colors.black.withOpacity(0.08),
             blurRadius: 30,
-            offset: const Offset(0, 12),
+            offset:
+                const Offset(0, 12),
           ),
         ],
       ),
@@ -294,13 +383,20 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // ============================================================
+  // PRESENTATION
+  // ============================================================
+
   Widget _buildPresentation() {
     return Container(
-      constraints: const BoxConstraints(
+      constraints:
+          const BoxConstraints(
         minHeight: 640,
       ),
-      padding: const EdgeInsets.all(50),
-      decoration: const BoxDecoration(
+      padding:
+          const EdgeInsets.all(50),
+      decoration:
+          const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -309,26 +405,35 @@ class _LoginPageState extends State<LoginPage> {
             Color(0xFF9B1117),
           ],
         ),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(32),
-          bottomLeft: Radius.circular(32),
+        borderRadius:
+            BorderRadius.only(
+          topLeft:
+              Radius.circular(32),
+          bottomLeft:
+              Radius.circular(32),
         ),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment:
+            MainAxisAlignment.center,
         children: [
           Container(
             width: 170,
             height: 170,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
+            padding:
+                const EdgeInsets.all(24),
+            decoration:
+                BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(36),
+              borderRadius:
+                  BorderRadius.circular(36),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.18),
+                  color: Colors.black
+                      .withOpacity(0.18),
                   blurRadius: 25,
-                  offset: const Offset(0, 10),
+                  offset:
+                      const Offset(0, 10),
                 ),
               ],
             ),
@@ -343,7 +448,8 @@ class _LoginPageState extends State<LoginPage> {
                 return const Icon(
                   Icons.factory_rounded,
                   size: 90,
-                  color: Color(0xFFD71920),
+                  color:
+                      Color(0xFFD71920),
                 );
               },
             ),
@@ -351,32 +457,38 @@ class _LoginPageState extends State<LoginPage> {
           const SizedBox(height: 35),
           const Text(
             'HYOUJUN SUBI',
-            textAlign: TextAlign.center,
+            textAlign:
+                TextAlign.center,
             style: TextStyle(
               color: Colors.white,
               fontSize: 38,
-              fontWeight: FontWeight.w900,
+              fontWeight:
+                  FontWeight.w900,
               letterSpacing: 2,
             ),
           ),
           const SizedBox(height: 14),
           const Text(
             'Digitalisation des standards de production',
-            textAlign: TextAlign.center,
+            textAlign:
+                TextAlign.center,
             style: TextStyle(
               color: Colors.white,
               fontSize: 17,
-              fontWeight: FontWeight.w500,
+              fontWeight:
+                  FontWeight.w500,
             ),
           ),
           const SizedBox(height: 35),
           Container(
             height: 1,
-            color: Colors.white.withOpacity(0.35),
+            color: Colors.white
+                .withOpacity(0.35),
           ),
           const SizedBox(height: 30),
           const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment:
+                MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.security_rounded,
@@ -386,7 +498,8 @@ class _LoginPageState extends State<LoginPage> {
               Flexible(
                 child: Text(
                   'Connexion sécurisée à votre espace professionnel',
-                  textAlign: TextAlign.center,
+                  textAlign:
+                      TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -400,24 +513,34 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // ============================================================
+  // PETIT LOGO
+  // ============================================================
+
   Widget _buildPetitLogo() {
     return Column(
       children: [
         Container(
           width: 125,
           height: 125,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
+          padding:
+              const EdgeInsets.all(18),
+          decoration:
+              BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius:
+                BorderRadius.circular(28),
             border: Border.all(
-              color: const Color(0xFFE5E7EB),
+              color:
+                  const Color(0xFFE5E7EB),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.07),
+                color: Colors.black
+                    .withOpacity(0.07),
                 blurRadius: 18,
-                offset: const Offset(0, 7),
+                offset:
+                    const Offset(0, 7),
               ),
             ],
           ),
@@ -432,7 +555,8 @@ class _LoginPageState extends State<LoginPage> {
               return const Icon(
                 Icons.factory_rounded,
                 size: 70,
-                color: Color(0xFFD71920),
+                color:
+                    Color(0xFFD71920),
               );
             },
           ),
@@ -440,39 +564,51 @@ class _LoginPageState extends State<LoginPage> {
         const SizedBox(height: 22),
         const Text(
           'HYOUJUN SUBI',
-          textAlign: TextAlign.center,
+          textAlign:
+              TextAlign.center,
           style: TextStyle(
             fontSize: 29,
-            fontWeight: FontWeight.w900,
+            fontWeight:
+                FontWeight.w900,
             letterSpacing: 1.5,
-            color: Color(0xFF202124),
+            color:
+                Color(0xFF202124),
           ),
         ),
         const SizedBox(height: 8),
         const Text(
           'Digitalisation des standards de production',
-          textAlign: TextAlign.center,
+          textAlign:
+              TextAlign.center,
           style: TextStyle(
             fontSize: 14,
-            color: Color(0xFF636E72),
+            color:
+                Color(0xFF636E72),
           ),
         ),
       ],
     );
   }
 
+  // ============================================================
+  // FORMULAIRE
+  // ============================================================
+
   Widget _buildFormulaire() {
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment:
+            CrossAxisAlignment.stretch,
         children: [
           const Text(
             'Connexion',
             style: TextStyle(
               fontSize: 30,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF202124),
+              fontWeight:
+                  FontWeight.w800,
+              color:
+                  Color(0xFF202124),
             ),
           ),
           const SizedBox(height: 8),
@@ -480,21 +616,32 @@ class _LoginPageState extends State<LoginPage> {
             'Saisissez vos identifiants pour accéder à votre espace.',
             style: TextStyle(
               fontSize: 15,
-              color: Color(0xFF636E72),
+              color:
+                  Color(0xFF636E72),
               height: 1.4,
             ),
           ),
           const SizedBox(height: 32),
+
+          // IDENTIFIANT
           TextFormField(
-            controller: _identifiantController,
-            enabled: !_connexionEnCours,
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-              labelText: 'Identifiant ou matricule',
-              hintText: 'Exemple : OP001',
+            controller:
+                _identifiantController,
+            enabled:
+                !_connexionEnCours,
+            textInputAction:
+                TextInputAction.next,
+            textCapitalization:
+                TextCapitalization.characters,
+            decoration:
+                const InputDecoration(
+              labelText:
+                  'Identifiant ou matricule',
+              hintText:
+                  'Exemple : OP001',
               prefixIcon: Icon(
-                Icons.person_outline_rounded,
+                Icons
+                    .person_outline_rounded,
               ),
             ),
             validator: (value) {
@@ -506,25 +653,39 @@ class _LoginPageState extends State<LoginPage> {
               return null;
             },
           ),
+
           const SizedBox(height: 20),
+
+          // MOT DE PASSE
           TextFormField(
-            controller: _motDePasseController,
-            enabled: !_connexionEnCours,
-            obscureText: !_motDePasseVisible,
-            textInputAction: TextInputAction.done,
+            controller:
+                _motDePasseController,
+            enabled:
+                !_connexionEnCours,
+            obscureText:
+                !_motDePasseVisible,
+            textInputAction:
+                TextInputAction.done,
             onFieldSubmitted: (_) {
               _seConnecter();
             },
-            decoration: InputDecoration(
-              labelText: 'Mot de passe',
-              hintText: 'Saisissez votre mot de passe',
-              prefixIcon: const Icon(
-                Icons.lock_outline_rounded,
+            decoration:
+                InputDecoration(
+              labelText:
+                  'Mot de passe',
+              hintText:
+                  'Saisissez votre mot de passe',
+              prefixIcon:
+                  const Icon(
+                Icons
+                    .lock_outline_rounded,
               ),
-              suffixIcon: IconButton(
-                tooltip: _motDePasseVisible
-                    ? 'Masquer le mot de passe'
-                    : 'Afficher le mot de passe',
+              suffixIcon:
+                  IconButton(
+                tooltip:
+                    _motDePasseVisible
+                        ? 'Masquer le mot de passe'
+                        : 'Afficher le mot de passe',
                 onPressed: () {
                   setState(() {
                     _motDePasseVisible =
@@ -533,8 +694,10 @@ class _LoginPageState extends State<LoginPage> {
                 },
                 icon: Icon(
                   _motDePasseVisible
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+                      ? Icons
+                          .visibility_off_outlined
+                      : Icons
+                          .visibility_outlined,
                 ),
               ),
             ),
@@ -547,78 +710,119 @@ class _LoginPageState extends State<LoginPage> {
               return null;
             },
           ),
+
           const SizedBox(height: 10),
+
+          // SE SOUVENIR
           Row(
             children: [
               Checkbox(
                 value: _seSouvenir,
-                activeColor: const Color(0xFFD71920),
-                onChanged: _connexionEnCours
-                    ? null
-                    : (value) {
-                        setState(() {
-                          _seSouvenir = value ?? false;
-                        });
-                      },
+                activeColor:
+                    const Color(
+                        0xFFD71920),
+                onChanged:
+                    _connexionEnCours
+                        ? null
+                        : (value) {
+                            setState(() {
+                              _seSouvenir =
+                                  value ??
+                                      false;
+                            });
+                          },
               ),
               const Expanded(
                 child: Text(
                   'Se souvenir de moi',
                   style: TextStyle(
-                    color: Color(0xFF4F565D),
+                    color:
+                        Color(0xFF4F565D),
                   ),
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 18),
+
+          // BOUTON CONNEXION
           ElevatedButton(
             onPressed:
-                _connexionEnCours ? null : _seConnecter,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: _connexionEnCours
-                  ? const SizedBox(
-                      key: ValueKey('chargement'),
-                      width: 25,
-                      height: 25,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 3,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Row(
-                      key: ValueKey('texte'),
-                      mainAxisAlignment:
-                          MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.login_rounded,
+                _connexionEnCours
+                    ? null
+                    : _seConnecter,
+            child:
+                AnimatedSwitcher(
+              duration:
+                  const Duration(
+                milliseconds: 200,
+              ),
+              child:
+                  _connexionEnCours
+                      ? const SizedBox(
+                          key: ValueKey(
+                            'chargement',
+                          ),
+                          width: 25,
+                          height: 25,
+                          child:
+                              CircularProgressIndicator(
+                            strokeWidth:
+                                3,
+                            color: Colors
+                                .white,
+                          ),
+                        )
+                      : const Row(
+                          key: ValueKey(
+                            'texte',
+                          ),
+                          mainAxisAlignment:
+                              MainAxisAlignment
+                                  .center,
+                          children: [
+                            Icon(
+                              Icons
+                                  .login_rounded,
+                            ),
+                            SizedBox(
+                                width: 10),
+                            Text(
+                              'SE CONNECTER',
+                            ),
+                          ],
                         ),
-                        SizedBox(width: 10),
-                        Text('SE CONNECTER'),
-                      ],
-                    ),
             ),
           ),
+
           const SizedBox(height: 30),
+
           const Divider(),
+
           const SizedBox(height: 20),
+
           const Text(
             'Version 1.0.0',
-            textAlign: TextAlign.center,
+            textAlign:
+                TextAlign.center,
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF8B949E),
+              color:
+                  Color(0xFF8B949E),
             ),
           ),
+
           const SizedBox(height: 5),
+
           const Text(
             '© 2026 Hyoujun Subi',
-            textAlign: TextAlign.center,
+            textAlign:
+                TextAlign.center,
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF8B949E),
+              color:
+                  Color(0xFF8B949E),
             ),
           ),
         ],
@@ -626,6 +830,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
+
+// ==================================================================
+// PAGE DE BIENVENUE
+// ==================================================================
 
 class WelcomePage extends StatefulWidget {
   final String nom;
@@ -638,19 +846,27 @@ class WelcomePage extends StatefulWidget {
   });
 
   @override
-  State<WelcomePage> createState() => _WelcomePageState();
+  State<WelcomePage> createState() =>
+      _WelcomePageState();
 }
 
-class _WelcomePageState extends State<WelcomePage> {
+class _WelcomePageState
+    extends State<WelcomePage> {
   @override
   void initState() {
     super.initState();
 
     Future.delayed(
-      const Duration(milliseconds: 1600),
+      const Duration(
+        milliseconds: 1600,
+      ),
       _ouvrirEspace,
     );
   }
+
+  // ============================================================
+  // OUVERTURE ESPACE SELON LE ROLE
+  // ============================================================
 
   void _ouvrirEspace() {
     if (!mounted) {
@@ -661,7 +877,8 @@ class _WelcomePageState extends State<WelcomePage> {
 
     switch (widget.role) {
       case 'Leader':
-         destination = const LeaderHomePage();
+        destination =
+            const LeaderHomePage();
         break;
 
       case 'Agent de maîtrise':
@@ -670,7 +887,8 @@ class _WelcomePageState extends State<WelcomePage> {
         break;
 
       case 'Manager':
-        destination = const ManagerLoginPage();
+        destination =
+            const ManagerLoginPage();
         break;
 
       case 'Administrateur':
@@ -678,17 +896,32 @@ class _WelcomePageState extends State<WelcomePage> {
             const AdministrateurLoginPage();
         break;
 
+      // ========================================================
+      // NOUVEAU : ESPACE QCM
+      // ========================================================
+
+      case 'QCM':
+        destination =
+            const QcmAccueilPage();
+        break;
+
       default:
         Navigator.pop(context);
         return;
     }
 
-    Navigator.of(context).pushReplacement(
+    Navigator.of(context)
+        .pushReplacement(
       MaterialPageRoute(
-        builder: (context) => destination,
+        builder: (context) =>
+            destination,
       ),
     );
   }
+
+  // ============================================================
+  // INTERFACE BIENVENUE
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -696,7 +929,8 @@ class _WelcomePageState extends State<WelcomePage> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration:
+            const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -709,71 +943,121 @@ class _WelcomePageState extends State<WelcomePage> {
         child: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(28),
+              padding:
+                  const EdgeInsets.all(28),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:
+                    MainAxisAlignment.center,
                 children: [
+                  // ICONE
                   Container(
                     width: 110,
                     height: 110,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFD71920),
-                      shape: BoxShape.circle,
+                    decoration:
+                        const BoxDecoration(
+                      color:
+                          Color(0xFFD71920),
+                      shape:
+                          BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: Colors.white,
+                    child: Icon(
+                      widget.role == 'QCM'
+                          ? Icons
+                              .fact_check_rounded
+                          : Icons
+                              .person_rounded,
+                      color:
+                          Colors.white,
                       size: 62,
                     ),
                   ),
-                  const SizedBox(height: 28),
+
+                  const SizedBox(
+                      height: 28),
+
+                  // BONJOUR
                   Text(
                     'Bonjour ${widget.nom}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    textAlign:
+                        TextAlign.center,
+                    style:
+                        const TextStyle(
                       fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF202124),
+                      fontWeight:
+                          FontWeight.w800,
+                      color:
+                          Color(0xFF202124),
                     ),
                   ),
-                  const SizedBox(height: 10),
+
+                  const SizedBox(
+                      height: 10),
+
+                  // ROLE
                   Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding:
+                        const EdgeInsets
+                            .symmetric(
                       horizontal: 18,
                       vertical: 9,
                     ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD71920)
-                          .withOpacity(0.10),
+                    decoration:
+                        BoxDecoration(
+                      color: const Color(
+                              0xFFD71920)
+                          .withOpacity(
+                              0.10),
                       borderRadius:
-                          BorderRadius.circular(30),
+                          BorderRadius
+                              .circular(
+                                  30),
                     ),
                     child: Text(
                       widget.role,
-                      style: const TextStyle(
-                        color: Color(0xFFD71920),
+                      style:
+                          const TextStyle(
+                        color: Color(
+                            0xFFD71920),
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight:
+                            FontWeight.bold,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 25),
+
+                  const SizedBox(
+                      height: 25),
+
                   const Text(
                     'Bienvenue sur Hyoujun Subi',
                     style: TextStyle(
                       fontSize: 18,
-                      color: Color(0xFF636E72),
+                      color:
+                          Color(0xFF636E72),
                     ),
                   ),
-                  const SizedBox(height: 38),
+
+                  const SizedBox(
+                      height: 38),
+
                   const CircularProgressIndicator(
-                    color: Color(0xFFD71920),
+                    color:
+                        Color(0xFFD71920),
                   ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Chargement de votre espace...',
-                    style: TextStyle(
-                      color: Color(0xFF7F8C8D),
+
+                  const SizedBox(
+                      height: 18),
+
+                  Text(
+                    widget.role == 'QCM'
+                        ? 'Chargement de votre espace contrôle qualité...'
+                        : 'Chargement de votre espace...',
+                    textAlign:
+                        TextAlign.center,
+                    style:
+                        const TextStyle(
+                      color:
+                          Color(0xFF7F8C8D),
                     ),
                   ),
                 ],

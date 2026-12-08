@@ -753,65 +753,19 @@ class _LeaderReunionMatinalePageState
     final palette = Container(
       width: 300,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.widgets, color: Colors.indigo),
-              SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  'Mes widgets',
-                  style: TextStyle(
-                    color: Colors.indigo,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Chaque leader crée ses propres widgets, avec le nom, la couleur et l’icône de son choix.',
-            style: TextStyle(color: Colors.black54, fontSize: 12),
-          ),
-          const SizedBox(height: 14),
-          ElevatedButton.icon(
-            onPressed: () => ouvrirEditeurWidget(),
-            icon: const Icon(Icons.add),
-            label: const Text('Nouveau widget'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.indigo,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (widgetsPersonnalises.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.black12),
-              ),
-              child: const Text(
-                'Aucun widget créé. Cliquez sur « Nouveau widget ».',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black54),
-              ),
-            )
-          else
-            ...widgetsPersonnalises.map(miniBoxWidget),
-        ],
-      ),
+      decoration: BoxDecoration(color: const Color(0xFFF7F7F7), borderRadius: BorderRadius.circular(18)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Widgets de l’Agent de maîtrise', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.indigo)),
+        const SizedBox(height: 12),
+        ...AppData.widgetsLeaderParProfil.putIfAbsent('Agent de maîtrise', () => <Map<String, dynamic>>[]).map((element) {
+          final couleur = Color(element['couleur'] is int ? element['couleur'] as int : 0xFF607D8B);
+          return Padding(padding: const EdgeInsets.only(bottom: 8), child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: couleur.withOpacity(0.08), border: Border.all(color: couleur), borderRadius: BorderRadius.circular(12)),
+            child: Text(element['nom']?.toString() ?? 'Widget', style: TextStyle(color: couleur, fontWeight: FontWeight.bold)),
+          ));
+        }),
+      ]),
     );
 
     return Container(

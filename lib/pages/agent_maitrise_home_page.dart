@@ -1,6 +1,4 @@
-
 import 'package:flutter/material.dart';
-
 import '../app_data.dart';
 import 'agent_maitrise_ateliers_page.dart';
 import 'agent_maitrise_crud_page.dart';
@@ -15,12 +13,10 @@ class AgentMaitriseHomePage extends StatefulWidget {
   const AgentMaitriseHomePage({super.key});
 
   @override
-  State<AgentMaitriseHomePage> createState() =>
-      _AgentMaitriseHomePageState();
+  State<AgentMaitriseHomePage> createState() => _AgentMaitriseHomePageState();
 }
 
-class _AgentMaitriseHomePageState
-    extends State<AgentMaitriseHomePage> {
+class _AgentMaitriseHomePageState extends State<AgentMaitriseHomePage> {
   // ============================================================
   // NAVIGATION
   // ============================================================
@@ -96,8 +92,7 @@ class _AgentMaitriseHomePageState
   ) {
     final nom = valeur.trim();
 
-    if (nom.isNotEmpty &&
-        !AppData.profilsDynamiques.contains(nom)) {
+    if (nom.isNotEmpty && !AppData.profilsDynamiques.contains(nom)) {
       setState(() {
         AppData.profilsDynamiques.add(nom);
       });
@@ -238,19 +233,15 @@ class _AgentMaitriseHomePageState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6F8),
-
       appBar: AppBar(
         title: const Text('Agent de Maîtrise'),
         centerTitle: true,
         backgroundColor: Colors.white,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(25),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
             // ======================================================
             // GESTION DES COMPTES
@@ -268,13 +259,11 @@ class _AgentMaitriseHomePageState
             Wrap(
               spacing: 20,
               runSpacing: 20,
-
               children: [
                 // EMPLOYES
                 homeBox(
                   title: 'Employés',
-                  subtitle:
-                      'Vue globale organisée par profil',
+                  subtitle: 'Vue globale organisée par profil',
                   icon: Icons.badge,
                   color: Colors.indigo,
                   onTap: () => ouvrirPage(
@@ -286,8 +275,7 @@ class _AgentMaitriseHomePageState
                 // LEADERS
                 homeBox(
                   title: 'Leaders',
-                  subtitle:
-                      'Nom, prénom, secteur, atelier, statut',
+                  subtitle: 'Nom, prénom, secteur, atelier, statut',
                   icon: Icons.supervisor_account,
                   color: Colors.deepPurple,
                   onTap: () => ouvrirPage(
@@ -304,8 +292,7 @@ class _AgentMaitriseHomePageState
                 // OPERATEURS
                 homeBox(
                   title: 'Opérateurs',
-                  subtitle:
-                      'Nom, prénom, secteur, atelier, statut',
+                  subtitle: 'Nom, prénom, secteur, atelier, statut',
                   icon: Icons.person_add,
                   color: Colors.blue,
                   onTap: () => ouvrirPage(
@@ -322,8 +309,7 @@ class _AgentMaitriseHomePageState
                 // POLYVALENTS
                 homeBox(
                   title: 'Polyvalents',
-                  subtitle:
-                      'Nom, prénom, secteur, atelier, statut',
+                  subtitle: 'Nom, prénom, secteur, atelier, statut',
                   icon: Icons.groups,
                   color: Colors.teal,
                   onTap: () => ouvrirPage(
@@ -340,8 +326,7 @@ class _AgentMaitriseHomePageState
                 // TECHNICIENS
                 homeBox(
                   title: 'Techniciens',
-                  subtitle:
-                      'Nom, prénom, secteur, atelier, statut',
+                  subtitle: 'Nom, prénom, secteur, atelier, statut',
                   icon: Icons.engineering,
                   color: Colors.orange,
                   onTap: () => ouvrirPage(
@@ -385,19 +370,17 @@ class _AgentMaitriseHomePageState
             Wrap(
               spacing: 20,
               runSpacing: 20,
-
               children: [
-                // ZONES
+                // ATELIERS
                 homeBox(
-                  title: 'Zones',
-                  subtitle:
-                      'Code, nom, description, responsable',
+                  title: 'Ateliers',
+                  subtitle: 'Code, nom, description, responsable',
                   icon: Icons.location_on,
                   color: Colors.red,
                   onTap: () => ouvrirPage(
                     context,
                     const AgentMaitriseCrudPage(
-                      title: 'Gestion des Zones',
+                      title: 'Gestion des Ateliers',
                       type: 'Zone',
                       icon: Icons.location_on,
                       color: Colors.red,
@@ -408,8 +391,7 @@ class _AgentMaitriseHomePageState
                 // LIGNES
                 homeBox(
                   title: 'Lignes',
-                  subtitle:
-                      'Code, zone, équipe par défaut',
+                  subtitle: 'Code, atelier, équipe par défaut',
                   icon: Icons.alt_route,
                   color: Colors.blue,
                   onTap: () => ouvrirPage(
@@ -426,8 +408,7 @@ class _AgentMaitriseHomePageState
                 // POSTES
                 homeBox(
                   title: 'Postes',
-                  subtitle:
-                      'Ligne, zone, type et EPI obligatoire',
+                  subtitle: 'Ligne, atelier, type et EPI obligatoire',
                   icon: Icons.precision_manufacturing,
                   color: Colors.orange,
                   onTap: () => ouvrirPage(
@@ -444,8 +425,7 @@ class _AgentMaitriseHomePageState
                 // EQUIPES
                 homeBox(
                   title: 'Équipes',
-                  subtitle:
-                      'Nom, heure de début et heure de fin',
+                  subtitle: 'Nom, heure de début et heure de fin',
                   icon: Icons.schedule,
                   color: Colors.green,
                   onTap: () => ouvrirPage(
@@ -465,11 +445,9 @@ class _AgentMaitriseHomePageState
 
                 homeBox(
                   title: 'Checklists',
-                  subtitle:
-                      'Créer, structurer et affecter les checklists',
+                  subtitle: 'Créer, structurer et affecter les checklists',
                   icon: Icons.checklist,
                   color: Colors.purple,
-
                   onTap: () {
                     debugPrint(
                       '========================================',
@@ -539,13 +517,11 @@ class _AgentMaitriseHomePageState
             Wrap(
               spacing: 20,
               runSpacing: 20,
-
               children: [
                 // ATELIERS
                 homeBox(
                   title: 'Ateliers',
-                  subtitle:
-                      'Soudure, peinture, assemblage',
+                  subtitle: 'Soudure, peinture, assemblage',
                   icon: Icons.factory,
                   color: Colors.red,
                   onTap: () => ouvrirPage(
@@ -600,4 +576,3 @@ class _AgentMaitriseHomePageState
     );
   }
 }
-

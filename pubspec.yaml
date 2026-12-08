@@ -1,5 +1,7 @@
 name: mon_app
+
 description: "Application mobile Hyoujun Subi"
+
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -10,12 +12,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.2.0
 
   cupertino_icons: ^1.0.8
   excel: ^4.0.6
   path_provider: ^2.1.5
   share_plus: ^10.1.4
+
+  # Photo des anomalies
   image_picker: ^1.2.3
+
+  # Scanner code-barres / QR code
+  mobile_scanner: ^7.0.1
 
 dev_dependencies:
   flutter_test:
@@ -28,3 +36,4 @@ flutter:
 
   assets:
     - assets/logo.png
+    - assets/images/controles/
